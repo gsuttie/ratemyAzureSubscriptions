@@ -30,6 +30,13 @@
     </span>
 </div>
 
+<div class="chips scanned-subs" aria-label="Scanned subscriptions">
+    @foreach (var id in Scan.SubscriptionIds.OrderBy(Flows.SubscriptionName, StringComparer.OrdinalIgnoreCase))
+    {
+        <span class="chip sub-chip" title="@id"><Icon Name="cloudcheck" Size="16" /> @Flows.SubscriptionName(id)</span>
+    }
+</div>
+
 @if (_auditError is not null)
 {
     <div class="notice notice-error"><Icon Name="warn" Size="16" /><div><b>Audit failed.</b><div class="small">@_auditError</div></div></div>
@@ -225,7 +232,13 @@
                         }
                         else
                         {
-                            @foreach (var group in areaFindings.GroupBy(f => f.Severity).OrderBy(g => AuditRatingService.SeverityOrder(g.Key)))
+                            @foreach (var (subHeading, subId, subFindings) in BySubscription(areaFindings))
+                            {
+                            @if (subHeading is not null)
+                            {
+                                <h4 class="sub-head" title="@subId"><Icon Name="cloudcheck" Size="16" /> @subHeading <span class="count">@subFindings.Count</span></h4>
+                            }
+                            @foreach (var group in subFindings.GroupBy(f => f.Severity).OrderBy(g => AuditRatingService.SeverityOrder(g.Key)))
                             {
                                 <h4 class="sev-head"><span class="sev @group.Key.ToLowerInvariant()">@group.Key</span> <span class="muted">@SeverityHeading(group.Key) · @group.Count()</span></h4>
                                 <ul class="findings">
@@ -236,7 +249,7 @@
                                             <div class="finding-main">
                                                 <span class="finding-cat">@f.Category <span class="chip effort">@f.Effort effort</span></span>
                                                 <span class="finding-msg">@f.Message</span>
-                                                <span class="muted small">@Flows.SubscriptionName(f.SubscriptionId)</span>
+                                                @if (subHeading is null) { <span class="muted small">@Flows.SubscriptionName(f.SubscriptionId)</span> }
                                             </div>
                                             <span class="finding-actions">
                                                 <button class="link small" @onclick="() => ToggleFix(f.Key)">@(openFix ? "Hide fix" : "How to fix")</button>
@@ -252,6 +265,7 @@
                                         </li>
                                     }
                                 </ul>
+                            }
                             }
                         }
                     </div>
@@ -324,6 +338,22 @@
 
     private void Toggle(AuditArea area) { if (!_expanded.Remove(area)) _expanded.Add(area); }
     private void ToggleFix(string key) { if (!_openFixes.Remove(key)) _openFixes.Add(key); }
+
+    /// <summary>
+    /// Splits an area's findings per subscription when more than one was scanned (heading = subscription name;
+    /// findings with no subscription, such as tenant settings, come first as "Tenant-wide"). With a single
+    /// subscription there is one group and no heading.
+    /// </summary>
+    private List<(string? Heading, string SubscriptionId, List<AuditFinding> Findings)> BySubscription(List<AuditFinding> findings)
+    {
+        if (Scan is null || Scan.SubscriptionIds.Count < 2) return [(null, "", findings)];
+        return findings
+            .GroupBy(f => f.SubscriptionId ?? "", StringComparer.OrdinalIgnoreCase)
+            .Select(g => (Heading: (string?)(g.Key.Length == 0 ? "Tenant-wide" : Flows.SubscriptionName(g.Key)), SubscriptionId: g.Key, Findings: g.ToList()))
+            .OrderBy(g => g.SubscriptionId.Length == 0 ? 0 : 1)
+            .ThenBy(g => g.Heading, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
 
     private static string SeverityHeading(string severity) => severity switch
     {

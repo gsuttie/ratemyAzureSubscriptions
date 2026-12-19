@@ -91,6 +91,15 @@ public class ComponentTests : BunitContext
         Assert.Contains("How to improve", cut.Markup);
         Assert.Contains("Grade capped", cut.Markup);
 
+        // The scanned subscriptions are named at the top of the results.
+        var subChips = cut.FindAll(".scanned-subs .sub-chip");
+        Assert.Equal(2, subChips.Count);
+        Assert.Contains(subChips, c => c.TextContent.Contains("Contoso Production"));
+
+        // With two subscriptions scanned, each area's findings are split under subscription headings.
+        foreach (var row in cut.FindAll("button.rating-row")) if (row.GetAttribute("aria-expanded") != "True" && row.GetAttribute("aria-expanded") != "true") { row.Click(); break; }
+        Assert.Contains(cut.FindAll("h4.sub-head"), h => h.TextContent.Contains("Contoso Production"));
+
         // Expand a second area and check its inventory renders.
         var rows = cut.FindAll("button.rating-row");
         rows[0].Click();

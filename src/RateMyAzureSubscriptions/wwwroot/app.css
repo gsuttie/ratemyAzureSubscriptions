@@ -416,6 +416,10 @@ button.class-pill:hover { filter: brightness(1.15); }
 .issue-fix { grid-column: 1 / -1; }
 @media (max-width: 860px) { .issues { margin-left: 1.1rem; } }
 .chip.excl { margin-left: .5rem; }
+.scanned-subs { margin-bottom: .8rem; }
+.scanned-subs { gap: .5rem; }
+.sub-head { display: flex; align-items: center; gap: .45rem; margin: 1.4rem 0 .2rem; padding: .45rem .7rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; }
+.chip.sub-chip { color: var(--text); font-size: 1.05rem; font-weight: 700; padding: .35rem .9rem; gap: .45rem; }
 .sev-filter { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin: 0 0 .8rem; padding: .5rem .9rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .sev-check { margin-right: 0; }
 .sev-check .count { margin-left: .1rem; }
