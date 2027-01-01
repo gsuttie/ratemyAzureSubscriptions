@@ -109,3 +109,11 @@ src/RateMyAzureSubscriptions/
     DemoDataService      The sample estate
 tests/RateMyAzureSubscriptions.Tests    xUnit + bUnit
 ```
+
+## 🎥 Watch on YouTube
+
+[![Owner on Azure but can't read blobs? Here's why | Azure Greg #Shorts](https://img.youtube.com/vi/kntFIKgbqww/hqdefault.jpg)](https://www.youtube.com/shorts/kntFIKgbqww)
+
+This Short explains Azure RBAC roles and scopes at subscription level, which is related to the Identity and Access Management and Storage areas this tool grades.
+
+[![Subscribe on YouTube](https://img.shields.io/badge/YouTube-Subscribe-red?logo=youtube)](https://www.youtube.com/@GregorSuttie?sub_confirmation=1) New Azure and GitHub videos every week.
